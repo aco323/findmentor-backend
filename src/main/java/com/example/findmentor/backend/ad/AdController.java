@@ -58,4 +58,9 @@ public class AdController {
         return ResponseEntity.noContent().build();
 
     }
+    @GetMapping("/search")
+    public Page<AdResponse> searchAd(Pageable pageable,@RequestParam String keyword){
+        return adService.searchAd(pageable,keyword);
+    }
+
 }
