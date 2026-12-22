@@ -104,6 +104,12 @@ public class AdService {
 
         adRepository.delete(ad);
     }
+    @Transactional(readOnly = true)
+    public Page<AdResponse> searchAd(Pageable pageable, String keyword){
+        keyword = keyword.toLowerCase();
+        Page<Ad> ads = adRepository.searchAd(pageable,keyword);
+        return ads.map(this::mapToResponse);
+    }
 
 
 
