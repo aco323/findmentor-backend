@@ -24,11 +24,13 @@ public class AdService {
     private final AdRepository adRepository;
     private final CategoryRepository categoryRepository;
     private final UserRepository userRepository;
+    private final AdMapper adMapper;
 
-    public AdService(AdRepository adRepository, CategoryRepository categoryRepository, UserRepository userRepository) {
+    public AdService(AdRepository adRepository, CategoryRepository categoryRepository, UserRepository userRepository,AdMapper adMapper) {
         this.adRepository = adRepository;
         this.userRepository = userRepository;
         this.categoryRepository = categoryRepository;
+        this.adMapper = adMapper;
     }
     @Transactional
     public AdResponse createAd(CreateAdRequest createAdRequest, Authentication authentication) {
@@ -40,17 +42,17 @@ public class AdService {
         ));
         Ad ad = new Ad(createAdRequest.getTitle(), createAdRequest.getDescription(), createAdRequest.getPrice(), user, category, LocalDateTime.now());
         Ad savedAd = adRepository.save(ad);
-        return mapToResponse(savedAd);
+        return adMapper.toResponse(savedAd);
     }
     @Transactional(readOnly = true)
     public AdResponse getAdById(Long id){
         Ad ad = adRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Ad doesn't exists"));
-        return mapToResponse(ad);
+        return adMapper.toResponse(ad);
     }
     @Transactional(readOnly = true)
     public Page<AdResponse> getAllAds(Pageable pageable){
         Page<Ad> ad = adRepository.findAll(pageable);
-        return ad.map(this::mapToResponse);
+        return ad.map(adMapper::toResponse);
     }
     @Transactional(readOnly = true)
     public Page<AdResponse> getAdsByCategory(Long categoryId, Pageable pageable) {
@@ -60,7 +62,7 @@ public class AdService {
 
         Page<Ad> ads = adRepository.findByCategoryId(categoryId, pageable);
 
-        return ads.map(this::mapToResponse);
+        return ads.map(adMapper::toResponse);
     }
     @Transactional(readOnly = true)
     public Page<AdResponse> getAdsByUser(Long userId, Pageable pageable) {
@@ -72,7 +74,7 @@ public class AdService {
 
         Page<Ad> ads = adRepository.findByUserId(userId, pageable);
 
-        return ads.map(this::mapToResponse);
+        return ads.map(adMapper::toResponse);
     }
     @Transactional
     public AdResponse updateAd(Long adId, UpdateAdRequest request, Authentication authentication) {
@@ -93,7 +95,7 @@ public class AdService {
 
         Ad updatedAd = adRepository.save(ad);
 
-        return mapToResponse(updatedAd);
+        return adMapper.toResponse(updatedAd);
     }
     @Transactional
     public void deleteAd(Long adId, Authentication authentication) {
@@ -108,25 +110,12 @@ public class AdService {
     public Page<AdResponse> searchAd(Pageable pageable, String keyword){
         keyword = keyword.toLowerCase();
         Page<Ad> ads = adRepository.searchAd(pageable,keyword);
-        return ads.map(this::mapToResponse);
+        return ads.map(adMapper::toResponse);
     }
 
 
 
-    private AdResponse mapToResponse(Ad ad) {
-        return new AdResponse(
-                ad.getId(),
-                ad.getTitle(),
-                ad.getDescription(),
-                ad.getPrice(),
-                ad.getCreatedAt(),
-                ad.getCategory().getId(),
-                ad.getCategory().getName(),
-                ad.getUser().getId(),
-                ad.getUser().getFirstName(),
-                ad.getUser().getLastName()
-        );
-    }
+
     private void checkAdOwnership(Ad ad, Authentication authentication) {
         User user = userRepository.findByEmailIgnoreCase(authentication.getName())
                 .orElseThrow(() -> new ResourceNotFoundException(
