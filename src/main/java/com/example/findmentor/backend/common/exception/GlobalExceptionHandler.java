@@ -97,5 +97,28 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(Map.of("message", exception.getMessage()));
     }
+    @ExceptionHandler(BlockAlreadyExistsException.class)
+    public ResponseEntity<Map<String, String>> handleBlockAlreadyExists(
+            BlockAlreadyExistsException ex) {
+
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Map.of("message", ex.getMessage()));
+    }
+
+    @ExceptionHandler(SelfBlockNotAllowedException.class)
+    public ResponseEntity<Map<String, String>> handleSelfBlockNotAllowed(
+            SelfBlockNotAllowedException ex) {
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(Map.of("message", ex.getMessage()));
+    }
+
+    @ExceptionHandler(MessagingBlockedException.class)
+    public ResponseEntity<Map<String, String>> handleMessagingBlocked(
+            MessagingBlockedException ex) {
+
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", ex.getMessage()));
+    }
 
 }
