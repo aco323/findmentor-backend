@@ -6,6 +6,8 @@ package com.example.findmentor.backend.review.service;
 import com.example.findmentor.backend.common.exception.ResourceNotFoundException;
 import com.example.findmentor.backend.common.exception.ReviewAlreadyExistsException;
 import com.example.findmentor.backend.common.exception.SelfReviewNotAllowedException;
+import com.example.findmentor.backend.notification.NotificationService;
+import com.example.findmentor.backend.notification.NotificationType;
 import com.example.findmentor.backend.review.Review;
 import com.example.findmentor.backend.review.ReviewRepository;
 import com.example.findmentor.backend.review.dto.CreateReviewRequest;
@@ -28,13 +30,16 @@ public class ReviewService {
 
     private final ReviewRepository reviewRepository;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
     public ReviewService(
             ReviewRepository reviewRepository,
-            UserRepository userRepository
+            UserRepository userRepository,
+            NotificationService notificationService
     ) {
         this.reviewRepository = reviewRepository;
         this.userRepository = userRepository;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -74,7 +79,17 @@ public class ReviewService {
         review.setReviewer(reviewer);
         review.setReviewee(reviewee);
 
-        return mapToResponse(reviewRepository.save(review));
+        Review savedReview = reviewRepository.save(review);
+
+        notificationService.createNotification(
+                reviewee,
+                reviewer,
+                NotificationType.REVIEW,
+                reviewer.getFirstName() + " " + reviewer.getLastName()
+                        + " left you a review"
+        );
+
+        return mapToResponse(savedReview);
     }
 
     @Transactional(readOnly = true)

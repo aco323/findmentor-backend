@@ -6,6 +6,8 @@ import com.example.findmentor.backend.common.exception.MessagingBlockedException
 import com.example.findmentor.backend.common.exception.ResourceNotFoundException;
 import com.example.findmentor.backend.message.dto.MessageResponse;
 import com.example.findmentor.backend.message.dto.SendMessageRequest;
+import com.example.findmentor.backend.notification.NotificationService;
+import com.example.findmentor.backend.notification.NotificationType;
 import com.example.findmentor.backend.user.User;
 
 import com.example.findmentor.backend.user.repository.UserRepository;
@@ -23,15 +25,18 @@ public class MessageService {
     private final MessageRepository messageRepository;
     private final UserRepository userRepository;
     private final UserBlockRepository userBlockRepository;
+    private final NotificationService notificationService;
 
     public MessageService(
             MessageRepository messageRepository,
             UserRepository userRepository,
-            UserBlockRepository userBlockRepository
+            UserBlockRepository userBlockRepository,
+            NotificationService notificationService
     ) {
         this.messageRepository = messageRepository;
         this.userRepository = userRepository;
         this.userBlockRepository = userBlockRepository;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -72,7 +77,17 @@ public class MessageService {
         message.setSender(sender);
         message.setReceiver(receiver);
 
-        return mapToResponse(messageRepository.save(message));
+        Message savedMessage = messageRepository.save(message);
+
+        notificationService.createNotification(
+                receiver,
+                sender,
+                NotificationType.MESSAGE,
+                sender.getFirstName() + " " + sender.getLastName()
+                        + " sent you a message"
+        );
+
+        return mapToResponse(savedMessage);
     }
 
     @Transactional(readOnly = true)
