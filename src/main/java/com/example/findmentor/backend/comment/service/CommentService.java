@@ -8,6 +8,8 @@ import com.example.findmentor.backend.comment.dto.CommentResponse;
 import com.example.findmentor.backend.comment.dto.CreateCommentRequest;
 import com.example.findmentor.backend.comment.repository.CommentRepository;
 import com.example.findmentor.backend.common.exception.ResourceNotFoundException;
+import com.example.findmentor.backend.notification.NotificationService;
+import com.example.findmentor.backend.notification.NotificationType;
 import com.example.findmentor.backend.user.User;
 import com.example.findmentor.backend.user.repository.UserRepository;
 import org.springframework.security.access.AccessDeniedException;
@@ -24,15 +26,18 @@ public class CommentService {
     private final CommentRepository commentRepository;
     private final UserRepository userRepository;
     private final AdRepository adRepository;
+    private final NotificationService notificationService;
 
     public CommentService(
             CommentRepository commentRepository,
             UserRepository userRepository,
-            AdRepository adRepository
+            AdRepository adRepository,
+            NotificationService notificationService
     ) {
         this.commentRepository = commentRepository;
         this.userRepository = userRepository;
         this.adRepository = adRepository;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -61,6 +66,13 @@ public class CommentService {
         comment.setAd(ad);
 
         Comment savedComment = commentRepository.save(comment);
+        notificationService.createNotification(
+                ad.getUser(),
+                user,
+                NotificationType.COMMENT,
+                user.getFirstName() + " " + user.getLastName()
+                        + " commented on your ad"
+        );
 
         return mapToResponse(savedComment);
     }
