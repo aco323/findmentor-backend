@@ -1,6 +1,8 @@
 
 package com.example.findmentor.backend.message;
 
+import com.example.findmentor.backend.block.UserBlockRepository;
+import com.example.findmentor.backend.common.exception.MessagingBlockedException;
 import com.example.findmentor.backend.common.exception.ResourceNotFoundException;
 import com.example.findmentor.backend.message.dto.MessageResponse;
 import com.example.findmentor.backend.message.dto.SendMessageRequest;
@@ -20,13 +22,16 @@ public class MessageService {
 
     private final MessageRepository messageRepository;
     private final UserRepository userRepository;
+    private final UserBlockRepository userBlockRepository;
 
     public MessageService(
             MessageRepository messageRepository,
-            UserRepository userRepository
+            UserRepository userRepository,
+            UserBlockRepository userBlockRepository
     ) {
         this.messageRepository = messageRepository;
         this.userRepository = userRepository;
+        this.userBlockRepository = userBlockRepository;
     }
 
     @Transactional
@@ -45,6 +50,19 @@ public class MessageService {
         if (sender.getId().equals(receiver.getId())) {
             throw new IllegalArgumentException(
                     "You cannot send a message to yourself"
+            );
+        }
+        boolean isBlocked =
+                userBlockRepository.existsByBlocker_IdAndBlocked_Id(
+                        sender.getId(), receiver.getId()
+                )
+                        || userBlockRepository.existsByBlocker_IdAndBlocked_Id(
+                        receiver.getId(), sender.getId()
+                );
+
+        if (isBlocked) {
+            throw new MessagingBlockedException(
+                    "You cannot send a message to this user"
             );
         }
 
