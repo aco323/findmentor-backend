@@ -90,5 +90,12 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(Map.of("message", exception.getMessage()));
     }
+    @ExceptionHandler(ReportAlreadyExistsException.class)
+    public ResponseEntity<Map<String, String>> handleReportAlreadyExists(
+            ReportAlreadyExistsException exception) {
+
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Map.of("message", exception.getMessage()));
+    }
 
 }
