@@ -3,6 +3,7 @@ package com.example.findmentor.backend.user.controller;
 
 import com.example.findmentor.backend.user.User;
 import com.example.findmentor.backend.user.dto.ChangePasswordRequest;
+import com.example.findmentor.backend.user.dto.PublicUserResponse;
 import com.example.findmentor.backend.user.dto.UpdateProfileRequest;
 import com.example.findmentor.backend.user.dto.UserResponse;
 import com.example.findmentor.backend.user.service.UserService;
@@ -32,15 +33,14 @@ public class UserController {
             description = "Returns public profile information for a specific user."
     )
     @GetMapping("/{id}")
-    public UserResponse getUserById(@PathVariable("id") Long id) {
+    public PublicUserResponse getUserById(@PathVariable("id") Long id) {
 
         User user = userService.getUserById(id);
 
-        return new UserResponse(
+        return new PublicUserResponse(
                 user.getId(),
                 user.getFirstName(),
                 user.getLastName(),
-                user.getEmail(),
                 user.getCreatedAt()
         );
     }
