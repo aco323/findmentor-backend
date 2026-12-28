@@ -25,8 +25,10 @@ public class AdService {
     private final CategoryRepository categoryRepository;
     private final UserRepository userRepository;
     private final AdMapper adMapper;
+    private final AdImageService adImageService;
 
-    public AdService(AdRepository adRepository, CategoryRepository categoryRepository, UserRepository userRepository,AdMapper adMapper) {
+    public AdService(AdRepository adRepository, CategoryRepository categoryRepository, UserRepository userRepository,AdMapper adMapper, AdImageService adImageService) {
+        this.adImageService = adImageService;
         this.adRepository = adRepository;
         this.userRepository = userRepository;
         this.categoryRepository = categoryRepository;
@@ -103,6 +105,8 @@ public class AdService {
                 .orElseThrow(() -> new ResourceNotFoundException("Ad is not found"));
 
         checkAdOwnership(ad, authentication);
+
+        adImageService.deleteImageFilesAfterAdDeletion(adId);
 
         adRepository.delete(ad);
     }

@@ -12,6 +12,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -297,6 +299,27 @@ public class AdImageService {
         }
 
         adImageRepository.delete(image);
+    }
+    public void deleteImageFilesAfterAdDeletion(Long adId) {
+        List<Path> imagePaths = adImageRepository
+                .findByAd_IdOrderByCreatedAtDesc(adId)
+                .stream()
+                .map(image -> Path.of(image.getFilePath()).toAbsolutePath().normalize())
+                .filter(path -> path.startsWith(uploadDirectory))
+                .toList();
+
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(
+                    new TransactionSynchronization() {
+                        @Override
+                        public void afterCommit() {
+                            deleteFiles(imagePaths);
+                        }
+                    }
+            );
+        } else {
+            deleteFiles(imagePaths);
+        }
     }
 
 
